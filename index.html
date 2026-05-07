@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VfM-COGERH — Investimento Direto vs PPP</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root {
+      --azul-900: #0B1F33;
+      --azul-800: #123A5A;
+      --azul-700: #1F4E79;
+      --azul-100: #EAF2F8;
+      --cinza-950: #111827;
+      --cinza-700: #374151;
+      --cinza-500: #6B7280;
+      --cinza-300: #D1D5DB;
+      --cinza-100: #F3F4F6;
+      --branco: #FFFFFF;
+      --verde: #157347;
+      --vermelho: #B42318;
+      --amarelo: #B7791F;
+      --sombra: 0 12px 28px rgba(15, 23, 42, 0.10);
+      --raio: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--cinza-950);
+      background: linear-gradient(135deg, #F7FAFC 0%, #EAF2F8 55%, #F8FAFC 100%);
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--azul-900), var(--azul-700));
+      color: var(--branco);
+      padding: 26px 34px;
+      border-bottom: 1px solid rgba(255,255,255,0.18);
+    }
+
+    header .tag {
+      display: inline-flex;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 46px);
+      line-height: 1.06;
+      font-weight: 760;
+    }
+
+    header p {
+      max-width: 1120px;
+      margin: 14px 0 0 0;
+      color: #DDEAF5;
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 22px;
+      padding: 22px;
+      max-width: 1480px;
+      margin: 0 auto;
+    }
+
+    aside, section.card, .metric, .panel {
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(17, 24, 39, 0.08);
+      border-radius: var(--raio);
+      box-shadow: var(--sombra);
+    }
+
+    aside {
+      position: sticky;
+      top: 18px;
+      align-self: start;
+      padding: 20px;
+    }
+
+    .aside-title {
+      font-size: 18px;
+      font-weight: 760;
+      margin: 0 0 12px 0;
+      color: var(--azul-900);
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cinza-700);
+      margin: 16px 0 6px;
+    }
+
+    select, input[type="number"], input[type="range"] {
+      width: 100%;
+    }
+
+    select, input[type="number"] {
+      border: 1px solid var(--cinza-300);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      background: white;
+      color: var(--cinza-950);
+      outline: none;
+    }
+
+    select:focus, input[type="number"]:focus {
+      border-color: var(--azul-700);
+      box-shadow: 0 0 0 3px rgba(31, 78, 121, 0.14);
+    }
+
+    input[type="range"] { accent-color: var(--azul-700); }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .value-pill {
+      min-width: 92px;
+      text-align: right;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--azul-100);
+      color: var(--azul-800);
+      font-weight: 760;
+      font-size: 12px;
+    }
+
+    .context-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #F8FAFC;
+      border: 1px solid rgba(17,24,39,0.08);
+      font-size: 13px;
+      color: var(--cinza-700);
+      line-height: 1.45;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--cinza-100);
+      margin: 18px 0;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 13px;
+      padding: 11px 13px;
+      font-weight: 760;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: var(--azul-700);
+      color: white;
+      box-shadow: 0 8px 20px rgba(31,78,121,0.24);
+    }
+
+    .btn-secondary {
+      background: #E5E7EB;
+      color: var(--cinza-950);
+    }
+
+    .content {
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .metric {
+      padding: 17px;
+      min-height: 128px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric:after {
+      content: "";
+      position: absolute;
+      right: -32px;
+      top: -28px;
+      width: 90px;
+      height: 90px;
+      border-radius: 999px;
+      background: rgba(31, 78, 121, 0.08);
+    }
+
+    .metric .label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .055em;
+      color: var(--cinza-500);
+      font-weight: 780;
+    }
+
+    .metric .value {
+      margin-top: 12px;
+      font-size: clamp(23px, 2.2vw, 32px);
+      font-weight: 820;
+      color: var(--azul-900);
+      letter-spacing: -0.03em;
+    }
+
+    .metric .sub {
+      margin-top: 10px;
+      color: var(--cinza-500);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .metric.good .value { color: var(--verde); }
+    .metric.bad .value { color: var(--vermelho); }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 6px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.8);
+      border: 1px solid rgba(17,24,39,.08);
+    }
+
+    .tab-button {
+      background: transparent;
+      color: var(--cinza-700);
+      padding: 10px 13px;
+      box-shadow: none;
+    }
+
+    .tab-button.active {
+      background: var(--azul-700);
+      color: white;
+    }
+
+    section.card {
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      color: var(--azul-900);
+      font-size: 21px;
+      letter-spacing: -0.02em;
+    }
+
+    .note {
+      color: var(--cinza-500);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .chart {
+      width: 100%;
+      min-height: 405px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.7fr .8fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .panel {
+      padding: 16px;
+      box-shadow: none;
+      background: #F8FAFC;
+    }
+
+    .panel h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      color: var(--azul-900);
+    }
+
+    .stat-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .stat {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #E5E7EB;
+      font-size: 14px;
+    }
+
+    .stat strong { color: var(--azul-900); }
+
+    .report {
+      padding: 20px;
+      background: #FBFCFE;
+      border: 1px solid #E5E7EB;
+      border-radius: 16px;
+      line-height: 1.62;
+      font-size: 15px;
+      color: var(--cinza-700);
+    }
+
+    .report b { color: var(--azul-900); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 14px;
+      font-size: 14px;
+      background: white;
+    }
+
+    th, td {
+      padding: 12px 11px;
+      text-align: left;
+      border-bottom: 1px solid #E5E7EB;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--azul-900);
+      color: white;
+      font-size: 12px;
+      letter-spacing: .045em;
+      text-transform: uppercase;
+    }
+
+    .codebox {
+      background: #0B1220;
+      color: #D1E7FF;
+      border-radius: 14px;
+      padding: 14px;
+      overflow: auto;
+      font-size: 12px;
+      line-height: 1.5;
+      max-height: 420px;
+    }
+
+    .hidden { display: none; }
+
+    footer {
+      max-width: 1480px;
+      margin: 0 auto 26px;
+      padding: 0 22px;
+      color: var(--cinza-500);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 1120px) {
+      main { grid-template-columns: 1fr; }
+      aside { position: relative; top: 0; }
+      .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 22px; }
+      main { padding: 14px; }
+      .metrics-grid { grid-template-columns: 1fr; }
+      .button-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="tag">MVP analítico · Controladoria pública · COGERH</span>
+    <h1>VfM-COGERH: Investimento Direto vs PPP</h1>
+    <p>
+      Painel autônomo em HTML/JavaScript para avaliação comparativa de geração fotovoltaica em estruturas operacionais da COGERH, com VPL determinístico, Monte Carlo, sensibilidade e relatório executivo. Contexto: PMI nº 01/2018/SRH — Canal Adutor Castanhão–RMF.
+    </p>
+  </header>
+
+  <main>
+    <aside>
+      <h2 class="aside-title">Configuração do cenário</h2>
+
+      <label for="estrutura">Estrutura operacional</label>
+      <select id="estrutura"></select>
+      <div class="context-box" id="estruturaContexto"></div>
+
+      <div class="divider"></div>
+
+      <div class="row-between">
+        <label for="pot_mwp">Potência FV</label><span class="value-pill" id="pot_mwp_value"></span>
+      </div>
+      <input id="pot_mwp" type="range" min="0.5" max="50" step="0.5" />
+
+      <div class="row-between">
+        <label for="capex">CAPEX</label><span class="value-pill" id="capex_value"></span>
+      </div>
+      <input id="capex" type="range" min="3" max="6" step="0.1" />
+
+      <div class="row-between">
+        <label for="tarifa">Tarifa energia</label><span class="value-pill" id="tarifa_value"></span>
+      </div>
+      <input id="tarifa" type="range" min="400" max="900" step="5" />
+
+      <div class="divider"></div>
+
+      <div class="row-between">
+        <label for="wacc">WACC / taxa de desconto</label><span class="value-pill" id="wacc_value"></span>
+      </div>
+      <input id="wacc" type="range" min="4" max="14" step="0.25" value="8" />
+
+      <div class="row-between">
+        <label for="anos">Horizonte</label><span class="value-pill" id="anos_value"></span>
+      </div>
+      <input id="anos" type="range" min="10" max="30" step="1" value="25" />
+
+      <div class="row-between">
+        <label for="infl_tarifa">Inflação tarifária</label><span class="value-pill" id="infl_tarifa_value"></span>
+      </div>
+      <input id="infl_tarifa" type="range" min="0" max="8" step="0.25" value="4" />
+
+      <div class="row-between">
+        <label for="contraprestacao">PPP como % do PSC</label><span class="value-pill" id="contraprestacao_value"></span>
+      </div>
+      <input id="contraprestacao" type="range" min="0.55" max="1.05" step="0.01" value="0.85" />
+
+      <div class="row-between">
+        <label for="n_iter">Iterações Monte Carlo</label><span class="value-pill" id="n_iter_value"></span>
+      </div>
+      <input id="n_iter" type="range" min="1000" max="25000" step="1000" value="10000" />
+
+      <div class="button-row">
+        <button class="btn-primary" onclick="recalcular()">Recalcular</button>
+        <button class="btn-secondary" onclick="baixarRelatorio()">Baixar relatório</button>
+      </div>
+    </aside>
+
+    <div class="content">
+      <div class="metrics-grid">
+        <div class="metric"><div class="label">VPL A · Compra ENEL</div><div class="value" id="vplA">—</div><div class="sub">Status quo: compra contínua de energia.</div></div>
+        <div class="metric"><div class="label">VPL B · Investimento direto</div><div class="value" id="vplB">—</div><div class="sub">CAPEX público, operação própria/contratada.</div></div>
+        <div class="metric"><div class="label">VPL C · PPP</div><div class="value" id="vplC">—</div><div class="sub">Parceiro privado financia/opera; COGERH paga contraprestação.</div></div>
+        <div class="metric" id="vfmMetric"><div class="label">VfM líquido · B − C</div><div class="value" id="vfm">—</div><div class="sub" id="vfmSub">—</div></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-button active" data-tab="montecarlo" onclick="mostrarTab('montecarlo')">Distribuição Monte Carlo</button>
+        <button class="tab-button" data-tab="sensibilidade" onclick="mostrarTab('sensibilidade')">Sensibilidade</button>
+        <button class="tab-button" data-tab="relatorio" onclick="mostrarTab('relatorio')">Relatório executivo</button>
+        <button class="tab-button" data-tab="tecnico" onclick="mostrarTab('tecnico')">Detalhes técnicos</button>
+      </div>
+
+      <section class="card tab-content" id="tab-montecarlo">
+        <div class="section-title">
+          <h2>Distribuição do VfM</h2>
+          <span class="note">Perturbações gaussianas: CAPEX ±10%, tarifa ±8%, geração ±5%, WACC ±0,5 p.p.</span>
+        </div>
+        <div class="grid-2">
+          <div id="histVfm" class="chart"></div>
+          <div class="panel">
+            <h3>Estatísticas</h3>
+            <div class="stat-list">
+              <div class="stat"><span>P10</span><strong id="p10">—</strong></div>
+              <div class="stat"><span>P50 / mediana</span><strong id="p50">—</strong></div>
+              <div class="stat"><span>P90</span><strong id="p90">—</strong></div>
+              <div class="stat"><span>Probabilidade VfM &gt; 0</span><strong id="probPos">—</strong></div>
+              <div class="stat"><span>Desvio-padrão</span><strong id="dpVfm">—</strong></div>
+              <div class="stat"><span>Cobertura da demanda</span><strong id="cobertura">—</strong></div>
+            </div>
+            <p class="note" style="margin-top:14px">VfM positivo indica vantagem econômica do investimento direto em relação à PPP parametrizada.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card tab-content hidden" id="tab-sensibilidade">
+        <div class="section-title">
+          <h2>Decomposição de variância</h2>
+          <span class="note">Aproximação por isolamento univariado. Em produção: SHAP/Sobol.</span>
+        </div>
+        <div id="barSens" class="chart"></div>
+      </section>
+
+      <section class="card tab-content hidden" id="tab-relatorio">
+        <div class="section-title">
+          <h2>Relatório executivo</h2>
+          <button class="btn-primary" onclick="baixarRelatorio()">Baixar Markdown</button>
+        </div>
+        <div class="report" id="relatorioTexto"></div>
+      </section>
+
+      <section class="card tab-content hidden" id="tab-tecnico">
+        <div class="section-title">
+          <h2>Detalhes técnicos do modelo</h2>
+          <span class="note">Dados internos deste HTML. Sem backend, sem Streamlit, sem CSV externo.</span>
+        </div>
+        <table>
+          <thead><tr><th>Componente</th><th>Descrição</th><th>Observação crítica</th></tr></thead>
+          <tbody>
+            <tr><td>Cenário A</td><td>Compra contínua de energia da distribuidora.</td><td>Representa o custo evitável; não é alternativa de investimento.</td></tr>
+            <tr><td>Cenário B</td><td>Investimento direto: CAPEX público, economia energética, OPEX e déficit residual.</td><td>Não inclui risco de execução, licitação, degradação dos módulos e reposição de inversores.</td></tr>
+            <tr><td>Cenário C</td><td>PPP/concessão com contraprestação parametrizada como percentual do PSC.</td><td>É uma simplificação: a PPP real exige matriz de riscos, garantias e estrutura de pagamento.</td></tr>
+            <tr><td>VfM</td><td>VPL_B − VPL_C.</td><td>Positivo favorece investimento direto; negativo favorece PPP.</td></tr>
+            <tr><td>Monte Carlo</td><td>Varia CAPEX, tarifa, geração e WACC.</td><td>Distribuições gaussianas são úteis para MVP, mas insuficientes para parecer final.</td></tr>
+          </tbody>
+        </table>
+        <h3 style="margin-top:22px;color:var(--azul-900)">JSON do último cálculo</h3>
+        <pre class="codebox" id="jsonDebug">—</pre>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    Pesquisa associada: Sosthenis de Lima Timóteo · PPAC-PROF / UFC-FEAAC · 2026. Este MVP é instrumento preliminar de controladoria e não substitui parecer técnico assinado, projeto executivo, estudo jurídico-regulatório, matriz de riscos nem modelagem econômico-financeira formal.
+  </footer>
+
+<script>
+  const estruturas = [
+    {
+      codigo: "EB_CASTANHAO",
+      nome: "EB Castanhão",
+      sistema: "Eixo de Integração / Canal Adutor Castanhão–RMF",
+      bacia: "Jaguaribe",
+      consumo_anual_mwh: 45000,
+      potencia_sugerida_mwp: 25,
+      capex_por_mwp_milhoes: 5.5,
+      tarifa_enel_mwh: 650,
+      observacao: "Estrutura crítica de bombeamento. Caso de estudo para análise VfM entre investimento público direto e arranjo com parceiro privado."
+    },
+    {
+      codigo: "EB_GAVIAO",
+      nome: "EB Gavião",
+      sistema: "Sistema Metropolitano",
+      bacia: "Metropolitana",
+      consumo_anual_mwh: 22000,
+      potencia_sugerida_mwp: 12,
+      capex_por_mwp_milhoes: 5.2,
+      tarifa_enel_mwh: 640,
+      observacao: "Estrutura operacional com potencial para análise de autoprodução ou compensação energética."
+    },
+    {
+      codigo: "EE01",
+      nome: "EE-01 / Eixão das Águas",
+      sistema: "Eixão das Águas",
+      bacia: "Jaguaribe-Metropolitana",
+      consumo_anual_mwh: 16000,
+      potencia_sugerida_mwp: 9,
+      capex_por_mwp_milhoes: 5.3,
+      tarifa_enel_mwh: 650,
+      observacao: "Exemplo operacional para avaliação de sensibilidade a consumo e potência instalada."
+    }
+  ];
+
+  const fmtM = (v) => `R$ ${(v/1e6).toFixed(1).replace('.', ',')} M`;
+  const fmtPct = (v) => `${v.toFixed(1).replace('.', ',')}%`;
+  const fmtNum = (v, casas=1) => v.toFixed(casas).replace('.', ',');
+
+  function normalRandom(rng) {
+    let u = 0, v = 0;
+    while (u === 0) u = rng();
+    while (v === 0) v = rng();
+    return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+  }
+
+  function mulberry32(seed) {
+    return function() {
+      let t = seed += 0x6D2B79F5;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    }
+  }
+
+  function getParams() {
+    const idx = Number(document.getElementById('estrutura').value);
+    const e = estruturas[idx];
+    return {
+      estrutura: e,
+      pot_mwp: Number(document.getElementById('pot_mwp').value),
+      capex_por_mwp_milhoes: Number(document.getElementById('capex').value),
+      tarifa_mwh: Number(document.getElementById('tarifa').value),
+      wacc_pct: Number(document.getElementById('wacc').value),
+      anos: Number(document.getElementById('anos').value),
+      infl_tarifa_pct: Number(document.getElementById('infl_tarifa').value),
+      consumo_anual_mwh: e.consumo_anual_mwh,
+      geracao_por_mwp: 1700,
+      opex_pct_capex: 0.015,
+      contraprestacao_pct_psc: Number(document.getElementById('contraprestacao').value),
+      n_iter: Number(document.getElementById('n_iter').value)
+    };
+  }
+
+  function calcVpls(p, ruido = {capex:1, tarifa:1, geracao:1, wacc:0}) {
+    const capex = p.pot_mwp * p.capex_por_mwp_milhoes * 1e6 * ruido.capex;
+    const opex = capex * p.opex_pct_capex;
+    const geracaoAnual = p.pot_mwp * p.geracao_por_mwp * ruido.geracao;
+    const economiaCobrivel = Math.min(geracaoAnual, p.consumo_anual_mwh);
+    const deficitMwh = p.consumo_anual_mwh - economiaCobrivel;
+    const r = (p.wacc_pct / 100.0) + ruido.wacc;
+    const i = p.infl_tarifa_pct / 100.0;
+
+    let vplA = 0, vplB = -capex, vplC = 0;
+    for (let t = 1; t <= p.anos; t++) {
+      const tarifaT = p.tarifa_mwh * Math.pow(1 + i, t - 1) * ruido.tarifa;
+      const fator = 1.0 / Math.pow(1 + r, t);
+      vplA += -p.consumo_anual_mwh * tarifaT * fator;
+      const economiaB = economiaCobrivel * tarifaT;
+      const deficitResidual = deficitMwh * tarifaT;
+      vplB += (economiaB - opex - deficitResidual) * fator;
+      const contraprestacao = p.consumo_anual_mwh * tarifaT * p.contraprestacao_pct_psc;
+      vplC += -contraprestacao * fator;
+    }
+    return {
+      vpl_a: vplA, vpl_b: vplB, vpl_c: vplC, vfm: vplB - vplC,
+      capex_total: capex, opex_anual: opex, geracao_anual_mwh: geracaoAnual,
+      cobertura_pct: Math.min(geracaoAnual / p.consumo_anual_mwh, 1.0) * 100
+    };
+  }
+
+  function percentile(arr, p) {
+    if (!arr.length) return 0;
+    const sorted = [...arr].sort((a,b) => a-b);
+    const idx = (p/100) * (sorted.length - 1);
+    const lo = Math.floor(idx), hi = Math.ceil(idx);
+    if (lo === hi) return sorted[lo];
+    return sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
+  }
+
+  function media(arr) { return arr.reduce((a,b)=>a+b,0) / arr.length; }
+  function desvio(arr) {
+    const m = media(arr);
+    return Math.sqrt(arr.reduce((s,x)=>s + Math.pow(x-m,2),0) / arr.length);
+  }
+
+  function monteCarlo(p) {
+    const rng = mulberry32(42);
+    const vplA = [], vplB = [], vplC = [], vfm = [];
+    for (let k = 0; k < p.n_iter; k++) {
+      const ruido = {
+        capex: Math.max(0.55, 1 + normalRandom(rng) * 0.10),
+        tarifa: Math.max(0.45, 1 + normalRandom(rng) * 0.08),
+        geracao: Math.max(0.60, 1 + normalRandom(rng) * 0.05),
+        wacc: normalRandom(rng) * 0.005
+      };
+      const r = calcVpls(p, ruido);
+      vplA.push(r.vpl_a); vplB.push(r.vpl_b); vplC.push(r.vpl_c); vfm.push(r.vfm);
+    }
+    const pos = vfm.filter(x => x > 0).length / vfm.length;
+    return {
+      vpl_a: vplA, vpl_b: vplB, vpl_c: vplC, vfm,
+      p10: percentile(vfm, 10), p50: percentile(vfm, 50), p90: percentile(vfm, 90),
+      prob_vfm_positivo: pos, vfm_medio: media(vfm), vfm_dp: desvio(vfm)
+    };
+  }
+
+  function sensibilidade(p) {
+    const variaveis = [
+      {key:'capex', nome:'CAPEX FV', sigma:0.10},
+      {key:'tarifa', nome:'Tarifa ENEL', sigma:0.08},
+      {key:'geracao', nome:'Fator de capacidade', sigma:0.05},
+      {key:'wacc', nome:'WACC', sigma:0.005}
+    ];
+    const n = 5000;
+    const rng = mulberry32(123);
+    const vals = [];
+    for (const v of variaveis) {
+      const amostras = [];
+      for (let k = 0; k < n; k++) {
+        const z = normalRandom(rng);
+        const ruido = {capex:1, tarifa:1, geracao:1, wacc:0};
+        if (v.key === 'capex') ruido.capex = Math.max(0.55, 1 + z * v.sigma);
+        if (v.key === 'tarifa') ruido.tarifa = Math.max(0.45, 1 + z * v.sigma);
+        if (v.key === 'geracao') ruido.geracao = Math.max(0.60, 1 + z * v.sigma);
+        if (v.key === 'wacc') ruido.wacc = z * v.sigma;
+        amostras.push(calcVpls(p, ruido).vfm);
+      }
+      const m = media(amostras);
+      const variancia = amostras.reduce((s,x)=>s+Math.pow(x-m,2),0)/amostras.length;
+      vals.push({variavel: v.nome, variancia});
+    }
+    const total = vals.reduce((s,x)=>s+x.variancia,0) || 1;
+    return vals.map(x => ({variavel: x.variavel, contribuicao_pct: x.variancia/total*100}))
+               .sort((a,b)=>a.contribuicao_pct-b.contribuicao_pct);
+  }
+
+  function gerarRelatorio(e, p, det, mc) {
+    const sinal = det.vfm > 0 ? "favorável ao investimento direto" : "favorável à PPP";
+    const prob = mc.prob_vfm_positivo * 100;
+    return `
+      <p><b>Estrutura analisada.</b> ${e.nome}, integrante do ${e.sistema}, com consumo de referência de <b>${fmtNum(p.consumo_anual_mwh/1000,0)} GWh/ano</b>. ${e.observacao}</p>
+      <p><b>Resultado principal.</b> A simulação estocástica indica resultado <b>${sinal}</b>, com VfM líquido mediano em <b>${fmtM(mc.p50)}</b> e banda P10–P90 entre <b>${fmtM(mc.p10)}</b> e <b>${fmtM(mc.p90)}</b>. A probabilidade de VfM positivo, isto é, vantagem para investimento direto, é de <b>${fmtPct(prob)}</b>.</p>
+      <p><b>Configuração técnica.</b> Potência fotovoltaica de <b>${fmtNum(p.pot_mwp,1)} MWp</b>, geração específica de <b>1.700 MWh/MWp/ano</b> e cobertura estimada de <b>${fmtPct(det.cobertura_pct)}</b> da demanda. CAPEX bruto estimado: <b>${fmtM(det.capex_total)}</b>. OPEX anual estimado: <b>${fmtM(det.opex_anual)}</b>.</p>
+      <p><b>Interpretação de controladoria.</b> O indicador VfM compara o valor presente líquido do investimento direto contra o arranjo de PPP parametrizado. Resultado positivo não encerra a decisão: exige matriz de riscos, avaliação jurídico-regulatória, custo de garantias, disponibilidade fiscal, capacidade de execução e tratamento da Lei nº 14.300/2022.</p>
+      <p><b>Limitações declaradas.</b> O modelo é um MVP. Não inclui degradação de módulos, substituição de inversores, risco de conexão, curtailment, risco de atraso, tributos detalhados, estrutura real de contraprestação, seguros, garantias, reequilíbrio econômico-financeiro nem análise de riscos retidos/transferidos.</p>
+      <p><i>Gerado automaticamente em ${new Date().toLocaleString('pt-BR')}. Versão preliminar — não substitui parecer técnico assinado.</i></p>`;
+  }
+
+  function gerarMarkdown(e, p, det, mc) {
+    const sinal = det.vfm > 0 ? "favorável ao investimento direto" : "favorável à PPP";
+    const prob = mc.prob_vfm_positivo * 100;
+    return `# Relatório executivo — VfM-COGERH\n\n` +
+      `**Estrutura analisada.** ${e.nome}, integrante do ${e.sistema}, com consumo de referência de ${fmtNum(p.consumo_anual_mwh/1000,0)} GWh/ano. ${e.observacao}\n\n` +
+      `**Resultado principal.** A simulação estocástica indica resultado **${sinal}**, com VfM líquido mediano em **${fmtM(mc.p50)}** e banda P10–P90 entre **${fmtM(mc.p10)}** e **${fmtM(mc.p90)}**. A probabilidade de VfM positivo é de **${fmtPct(prob)}**.\n\n` +
+      `**Configuração técnica.** Potência FV: ${fmtNum(p.pot_mwp,1)} MWp. CAPEX: ${fmtM(det.capex_total)}. OPEX anual: ${fmtM(det.opex_anual)}. Cobertura: ${fmtPct(det.cobertura_pct)}.\n\n` +
+      `**VPLs.** A/ENEL: ${fmtM(det.vpl_a)}. B/Investimento direto: ${fmtM(det.vpl_b)}. C/PPP: ${fmtM(det.vpl_c)}. VfM B−C: ${fmtM(det.vfm)}.\n\n` +
+      `**Limitações.** MVP sem degradação de módulos, reposição de inversores, risco de conexão, matriz de riscos, garantias, tributos detalhados e modelagem jurídica completa.\n`;
+  }
+
+  let ultimo = null;
+
+  function atualizarLabels() {
+    document.getElementById('pot_mwp_value').innerText = `${fmtNum(Number(document.getElementById('pot_mwp').value),1)} MWp`;
+    document.getElementById('capex_value').innerText = `R$ ${fmtNum(Number(document.getElementById('capex').value),1)} M/MWp`;
+    document.getElementById('tarifa_value').innerText = `R$ ${Number(document.getElementById('tarifa').value)}/MWh`;
+    document.getElementById('wacc_value').innerText = `${fmtNum(Number(document.getElementById('wacc').value),2)}% a.a.`;
+    document.getElementById('anos_value').innerText = `${Number(document.getElementById('anos').value)} anos`;
+    document.getElementById('infl_tarifa_value').innerText = `${fmtNum(Number(document.getElementById('infl_tarifa').value),2)}% a.a.`;
+    document.getElementById('contraprestacao_value').innerText = `${fmtNum(Number(document.getElementById('contraprestacao').value)*100,0)}%`;
+    document.getElementById('n_iter_value').innerText = `${Number(document.getElementById('n_iter').value).toLocaleString('pt-BR')}`;
+  }
+
+  function atualizarEstrutura() {
+    const idx = Number(document.getElementById('estrutura').value);
+    const e = estruturas[idx];
+    document.getElementById('pot_mwp').value = e.potencia_sugerida_mwp;
+    document.getElementById('capex').value = e.capex_por_mwp_milhoes;
+    document.getElementById('tarifa').value = e.tarifa_enel_mwh;
+    document.getElementById('estruturaContexto').innerHTML = `<b>${e.sistema}</b><br>Bacia: ${e.bacia}<br>Consumo: ${(e.consumo_anual_mwh/1000).toFixed(0)} GWh/ano<br><br>${e.observacao}`;
+    atualizarLabels();
+    recalcular();
+  }
+
+  function recalcular() {
+    atualizarLabels();
+    const p = getParams();
+    const e = p.estrutura;
+    const det = calcVpls(p);
+    const mc = monteCarlo(p);
+    const sens = sensibilidade(p);
+    ultimo = {e, p, det, mc, sens};
+
+    document.getElementById('vplA').innerText = fmtM(det.vpl_a);
+    document.getElementById('vplB').innerText = fmtM(det.vpl_b);
+    document.getElementById('vplC').innerText = fmtM(det.vpl_c);
+    document.getElementById('vfm').innerText = fmtM(det.vfm);
+    document.getElementById('vfmSub').innerText = det.vfm > 0 ? 'Investimento direto vence no cenário determinístico.' : 'PPP vence no cenário determinístico.';
+    document.getElementById('vfmMetric').className = `metric ${det.vfm > 0 ? 'good' : 'bad'}`;
+
+    document.getElementById('p10').innerText = fmtM(mc.p10);
+    document.getElementById('p50').innerText = fmtM(mc.p50);
+    document.getElementById('p90').innerText = fmtM(mc.p90);
+    document.getElementById('probPos').innerText = fmtPct(mc.prob_vfm_positivo * 100);
+    document.getElementById('dpVfm').innerText = fmtM(mc.vfm_dp);
+    document.getElementById('cobertura').innerText = fmtPct(det.cobertura_pct);
+    document.getElementById('relatorioTexto').innerHTML = gerarRelatorio(e, p, det, mc);
+
+    const x = mc.vfm.map(v => v/1e6);
+    Plotly.react('histVfm', [
+      {x, type: 'histogram', nbinsx: 60, marker: {line: {width: 0.5}}, name: 'VfM'}
+    ], {
+      title: `Distribuição do VfM — ${p.n_iter.toLocaleString('pt-BR')} iterações`,
+      xaxis: {title: 'VfM líquido (R$ milhões)'},
+      yaxis: {title: 'Frequência'},
+      shapes: [
+        {type:'line', x0:0, x1:0, y0:0, y1:1, yref:'paper', line:{dash:'dash', width:2}},
+        {type:'line', x0:mc.p50/1e6, x1:mc.p50/1e6, y0:0, y1:1, yref:'paper', line:{dash:'dot', width:2}}
+      ],
+      margin: {l:48,r:18,t:58,b:52},
+      paper_bgcolor: 'rgba(0,0,0,0)',
+      plot_bgcolor: 'rgba(0,0,0,0)',
+      showlegend: false
+    }, {responsive:true, displayModeBar:false});
+
+    Plotly.react('barSens', [
+      {x: sens.map(s => s.contribuicao_pct), y: sens.map(s => s.variavel), type:'bar', orientation:'h'}
+    ], {
+      title: 'Contribuição à variância do VfM (%)',
+      xaxis: {title:'%'}, yaxis: {title:''},
+      margin: {l:160,r:22,t:58,b:52},
+      paper_bgcolor: 'rgba(0,0,0,0)',
+      plot_bgcolor: 'rgba(0,0,0,0)',
+      showlegend: false
+    }, {responsive:true, displayModeBar:false});
+
+    document.getElementById('jsonDebug').innerText = JSON.stringify({
+      estrutura: e,
+      parametros: {...p, estrutura: undefined},
+      deterministico: det,
+      monte_carlo: {
+        p10: mc.p10, p50: mc.p50, p90: mc.p90,
+        prob_vfm_positivo: mc.prob_vfm_positivo,
+        vfm_medio: mc.vfm_medio,
+        vfm_dp: mc.vfm_dp
+      },
+      sensibilidade: sens
+    }, null, 2);
+  }
+
+  function mostrarTab(tab) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+    document.getElementById(`tab-${tab}`).classList.remove('hidden');
+    document.querySelectorAll('.tab-button').forEach(el => el.classList.remove('active'));
+    document.querySelector(`.tab-button[data-tab="${tab}"]`).classList.add('active');
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 50);
+  }
+
+  function baixarRelatorio() {
+    if (!ultimo) recalcular();
+    const md = gerarMarkdown(ultimo.e, ultimo.p, ultimo.det, ultimo.mc);
+    const blob = new Blob([md], {type: 'text/markdown;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `relatorio_vfm_${ultimo.e.codigo}_${new Date().toISOString().slice(0,10)}.md`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function init() {
+    const sel = document.getElementById('estrutura');
+    estruturas.forEach((e, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx; opt.textContent = e.nome;
+      sel.appendChild(opt);
+    });
+    sel.addEventListener('change', atualizarEstrutura);
+    ['pot_mwp','capex','tarifa','wacc','anos','infl_tarifa','contraprestacao','n_iter'].forEach(id => {
+      document.getElementById(id).addEventListener('input', atualizarLabels);
+      document.getElementById(id).addEventListener('change', recalcular);
+    });
+    atualizarEstrutura();
+  }
+
+  window.addEventListener('load', init);
+</script>
+</body>
+</html>
